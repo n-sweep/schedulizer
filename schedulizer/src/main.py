@@ -6,10 +6,7 @@ from google.oauth2.credentials import Credentials
 
 TOKEN_PATH = 'schedulizer/.secrets/token.json'
 CLIENT_SECRET_PATH = 'schedulizer/.secrets/client_secret.json'
-SCOPES = [
-    'https://www.googleapis.com/auth/calendar',
-    'https://www.googleapis.com/auth/tasks',
-]
+SCOPES = [ 'https://www.googleapis.com/auth/calendar' ]
 
 def get_credentials():
     creds = None
@@ -28,8 +25,5 @@ def get_credentials():
 creds = get_credentials()
 
 calendar_service = build('calendar', 'v3', credentials=creds)
-tasks_service = build('tasks', 'v1', credentials=creds)
 
-# Example API call to list Keep notes
-print(tasks_service.tasklists().list().execute())
-# print(calendar_service.events().list(calendarId='primary').execute())
+print(calendar_service.events().list(calendarId='primary').execute())

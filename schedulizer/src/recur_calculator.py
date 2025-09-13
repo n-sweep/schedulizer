@@ -3,14 +3,14 @@ import datetime
 import calendar
 
 WEEKDAY_MAP = {
-    "MO": 0, "TU": 1, "WE": 2, "TH": 3,
-    "FR": 4, "SA": 5, "SU": 6
+    "mo": 0, "tu": 1, "we": 2, "th": 3,
+    "fr": 4, "sa": 5, "su": 6
 }
 
 MONTH_CODE_MAP = {
-    "Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4,
-    "May": 5, "Jun": 6, "Jul": 7, "Aug": 8,
-    "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4,
+    "may": 5, "jun": 6, "jul": 7, "aug": 8,
+    "sep": 9, "oct": 10, "nov": 11, "dec": 12
 }
 
 
@@ -173,7 +173,7 @@ def resolve_month_days(year, month, day_list):
                 if wd_str in WEEKDAY_MAP:
                     day = last_weekday_of_month(year, month, WEEKDAY_MAP[wd_str])
             else:
-                match = re.match(r'^(\d{1,2})(MO|TU|WE|TH|FR|SA|SU)$', item)
+                match = re.match(r'^(\d{1,2})(mo|tu|we|th|fr|sa|su)$', item)
                 if match:
                     num = int(match.group(1))
                     wd_str = match.group(2)
@@ -212,6 +212,3 @@ def last_weekday_of_month(year, month, weekday):
         if date.weekday() == weekday:
             return day
     return None
-
-
-

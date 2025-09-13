@@ -26,15 +26,15 @@ a task personal manager for myself and my household
 
 ## Grammar
 
-repeat_rule ::= "repeat" frequency [every interval] [on day_list] [in month_list] [weeks week_list]
-frequency   ::= "none" | "daily" | "weekly" | "monthly" | "yearly" | "after-completion"
-interval    ::= integer [ "d" | "w" | "m" | "y" ]?
-day_list    ::= day ("," day)*
-month_list  ::= month ("," month)*
-week_list   ::= integer ("," integer)* | "last"
-day         ::= numeric_day | ordinal_weekday
-numeric_day ::= integer | "last"
-ordinal_weekday ::= integer? weekday_name | "last" weekday_name
-weekday_name ::= "MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU"
-month       ::= integer | month_code
-month_code  ::= "Jan" | "Feb" | "Mar" | "Apr" | "May" | "Jun" | "Jul" | "Aug" | "Sep" | "Oct" | "Nov" | "Dec"
+    repeat_rule ::= "repeat" frequency [every interval] [on day_list] [in month_list] [weeks week_list]
+    frequency   ::= "none" | "daily" | "weekly" | "monthly" | "yearly" | "after-completion"
+    interval    ::= integer [ "d" | "w" | "m" | "y" ]?
+    day_list    ::= day ("," day)*
+    month_list  ::= month ("," month)*
+    week_list   ::= integer ("," integer)* | "last"
+    day         ::= numeric_day | ordinal_weekday
+    numeric_day ::= integer | "last"
+    ordinal_weekday ::= integer? weekday_name | "last" weekday_name
+    weekday_name ::= "MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU"
+    month       ::= integer | month_code
+    month_code  ::= "JAN" | "FEB" | "MAR" | "APR" | "MAY" | "JUN" | "JUL" | "AUG" | "SEP" | "OCT" | "NOV" | "DEC"

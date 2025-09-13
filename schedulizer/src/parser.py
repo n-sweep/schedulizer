@@ -1,14 +1,14 @@
 import re
 
 WEEKDAY_MAP = {
-    "MO": 0, "TU": 1, "WE": 2, "TH": 3,
-    "FR": 4, "SA": 5, "SU": 6
+    "mo": 0, "tu": 1, "we": 2, "th": 3,
+    "fr": 4, "sa": 5, "su": 6
 }
 
 MONTH_CODE_MAP = {
-    "Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4,
-    "May": 5, "Jun": 6, "Jul": 7, "Aug": 8,
-    "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4,
+    "may": 5, "jun": 6, "jul": 7, "aug": 8,
+    "sep": 9, "oct": 10, "nov": 11, "dec": 12
 }
 
 
@@ -25,19 +25,19 @@ class RepetitionRuleParser:
     ordinal_weekday ::= integer? weekday_name | "last" weekday_name
     weekday_name    ::= "MO" | "TU" | "WE" | "TH" | "FR" | "SA" | "SU"
     month           ::= integer | month_code
-    month_code      ::= "Jan" | "Feb" | "Mar" | "Apr" | "May" | "Jun" | "Jul" | "Aug" | "Sep" | "Oct" | "Nov" | "Dec"
+    month_code      ::= "JAN" | "FEB" | "MAR" | "APR" | "MAY" | "JUN" | "JUL" | "AUG" | "SEP" | "OCT" | "NOV" | "DEC"
     """
 
     def __init__(self, text):
-        self.text = text.strip()
+        self.text = text.lower().strip()
         self.tokens = self.tokenize(self.text)
         self.pos = 0
 
     def tokenize(self, text):
         token_pattern = r'\b(?:repeat|every|on|in|weeks|last|none|daily|weekly|monthly|yearly|after-completion)\b|' \
-                        r'\b\d{1,2}(?:MO|TU|WE|TH|FR|SA|SU)\b|' \
-                        r'\b(?:MO|TU|WE|TH|FR|SA|SU)\b|' \
-                        r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|' \
+                        r'\b\d{1,2}(?:mo|tu|we|th|fr|sa|su)\b|' \
+                        r'\b(?:mo|tu|we|th|fr|sa|su)\b|' \
+                        r'\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b|' \
                         r'\d+[dwmy]?|\d+|[a-zA-Z]+|,'
         tokens = re.findall(token_pattern, text)
         return [t.strip() for t in tokens if t.strip()]
@@ -66,14 +66,23 @@ class RepetitionRuleParser:
             result["interval"] = self.parse_interval()
 
         while self.peek():
-            token = self.next()
+            token = self.peek()
             if token == "every":
-                result["interval"] = self.parse_interval()
+                self.next() # consume 'every'
+                # Check if 'every' is followed by a day list or an interval
+                next_tok = self.peek()
+                if next_tok in WEEKDAY_MAP or re.match(r'^\d{1,2}(?:mo|tu|we|th|fr|sa|su)$', next_tok) or next_tok == "last":
+                    result["on"] = self.parse_day_list()
+                else:
+                    result["interval"] = self.parse_interval()
             elif token == "on":
+                self.next() # consume 'on'
                 result["on"] = self.parse_day_list()
             elif token == "in":
+                self.next() # consume 'in'
                 result["in"] = self.parse_month_list()
             elif token == "weeks":
+                self.next() # consume 'weeks'
                 result["weeks"] = self.parse_week_list()
             else:
                 raise SyntaxError(f"Unexpected token: {token}")
@@ -95,27 +104,34 @@ class RepetitionRuleParser:
 
     def parse_day_list(self):
         days = []
-        while True:
+        # The loop should continue as long as the next token is not a keyword that terminates a day list.
+        while self.peek() and self.peek() not in ["in", "weeks", "every"]:
             tok = self.next()
+
+            if tok == ',':
+                continue
+
             if tok == "last":
                 next_tok = self.peek()
                 if next_tok in WEEKDAY_MAP:
                     day = f"last {self.next()}"
                 else:
                     day = "last"
-            elif re.match(r'^\d{1,2}(?:MO|TU|WE|TH|FR|SA|SU)$', tok):
+            elif re.match(r'^\d{1,2}(?:mo|tu|we|th|fr|sa|su)$', tok):
                 day = tok
             elif re.match(r'^\d+$', tok):  # numeric day
                 day = int(tok)
             elif tok in WEEKDAY_MAP:
                 day = tok
             else:
-                raise SyntaxError(f"Invalid day: {tok}")
+                # We found a token that is not a day, and not a terminating keyword.
+                # We have already consumed it, so we must backtrack to allow the main loop to see it.
+                self.pos -= 1
+                break
             days.append(day)
-            if self.peek() == ",":
-                self.next()
-                continue
-            break
+
+        if not days:
+            raise SyntaxError("Day list cannot be empty.")
         return days
 
     def parse_month_list(self):
