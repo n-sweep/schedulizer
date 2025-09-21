@@ -113,7 +113,7 @@ def _get_next_yearly_date(anchor_date, every, in_months, on_days):
     rule_days = on_days or [anchor_date.day]
 
     # 1. Check for a valid date in the current year
-    for month in sorted(months_to_check):
+    for month in sorted(months_to_check):  # type: ignore
         if month < anchor_date.month:
             continue
         days = resolve_month_days(anchor_date.year, month, rule_days)
@@ -138,7 +138,7 @@ def _get_next_yearly_date(anchor_date, every, in_months, on_days):
         y_new = y + years_to_add
 
         # In that valid interval year, find the first possible date
-        for month in sorted(months_to_check):
+        for month in sorted(months_to_check):  # type: ignore
             days = resolve_month_days(y_new, month, rule_days)
             if days:
                 try:
